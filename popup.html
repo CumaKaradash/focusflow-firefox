@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #e74c3c;
+      --red2:   #ff6b6b;
+      --green:  #2ecc71;
+      --bg:     #0d0d14;
+      --bg2:    #13131f;
+      --bg3:    #1a1a2e;
+      --border: rgba(255,255,255,0.08);
+      --text:   #f0f0f0;
+      --muted:  rgba(255,255,255,0.4);
+    }
+
+    body {
+      width: 340px;
+      min-height: 480px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon { font-size: 22px; }
+
+    .header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--red2);
+    }
+
+    .header-sub {
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .badge {
+      margin-left: auto;
+      background: rgba(231,76,60,0.15);
+      border: 1px solid rgba(231,76,60,0.3);
+      border-radius: 100px;
+      padding: 3px 10px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--red2);
+    }
+    .badge.break { background: rgba(46,204,113,0.12); border-color: rgba(46,204,113,0.3); color: var(--green); }
+    .badge.idle  { background: rgba(255,255,255,0.05); border-color: var(--border); color: var(--muted); }
+
+    /* ── Timer ring ── */
+    .timer-section {
+      padding: 28px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin-bottom: 16px;
+    }
+
+    .ring-svg { transform: rotate(-90deg); }
+
+    .ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--red);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear, stroke 0.5s;
+    }
+    .ring-progress.break { stroke: var(--green); }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .timer-mode {
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .pomodoro-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .dot.filled { background: var(--red); border-color: var(--red); }
+
+    /* ── Controls ── */
+    .controls {
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #c0392b; }
+    .btn-primary.green { background: var(--green); }
+    .btn-primary.green:hover { background: #27ae60; }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 20px;
+    }
+
+    /* ── Sites section ── */
+    .sites-section {
+      padding: 16px 20px 20px;
+    }
+
+    .section-label {
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .site-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.1) transparent;
+    }
+
+    .site-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+
+    .site-name {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .site-remove {
+      background: none;
+      border: none;
+      color: rgba(255,59,59,0.5);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      transition: color 0.15s;
+    }
+    .site-remove:hover { color: var(--red2); }
+
+    .add-site-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-site-input {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .add-site-input::placeholder { color: var(--muted); }
+    .add-site-input:focus { border-color: rgba(231,76,60,0.4); }
+
+    .btn-add {
+      padding: 7px 12px;
+      background: rgba(231,76,60,0.12);
+      border: 1px solid rgba(231,76,60,0.25);
+      border-radius: 6px;
+      color: var(--red2);
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-add:hover { background: rgba(231,76,60,0.22); }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.15);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">☕</div>
+  <div>
+    <div class="header-title">FocusFlow</div>
+    <div class="header-sub">Pomodoro Focus Mode</div>
+  </div>
+  <div class="badge idle" id="statusBadge">Idle</div>
+</div>
+
+<!-- Timer -->
+<div class="timer-section">
+  <div class="pomodoro-dots" id="dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="ring-wrap">
+    <svg class="ring-svg" width="150" height="150" viewBox="0 0 150 150">
+      <circle class="ring-track" cx="75" cy="75" r="65" />
+      <circle class="ring-progress" id="ringProgress" cx="75" cy="75" r="65"
+        stroke-dasharray="408.41"
+        stroke-dashoffset="0" />
+    </svg>
+    <div class="ring-center">
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-mode" id="timerMode">Work</div>
+    </div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button class="btn btn-primary" id="mainBtn">▶ Start</button>
+  <button class="btn btn-secondary" id="stopBtn" style="display:none">■ Stop</button>
+</div>
+
+<div class="divider"></div>
+
+<!-- Sites -->
+<div class="sites-section">
+  <div class="section-label">Blocked Sites</div>
+  <div class="site-list" id="siteList"></div>
+  <div class="add-site-row">
+    <input type="text" class="add-site-input" id="siteInput" placeholder="e.g. twitter.com" />
+    <button class="btn-add" id="addSiteBtn" title="Add">+</button>
+  </div>
+</div>
+
+<div class="footer">FocusFlow v1.0 · Firefox Extension</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
